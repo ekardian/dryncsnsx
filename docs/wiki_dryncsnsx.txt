@@ -1,0 +1,396 @@
+Dryncs & Dryncsnsx Helper
+
+This program is sensitive to upper and lower case words
+
+More configurations examples and scenes in the repository wiki
+
+dryncs - https://github.com/ekardian/dryncs/wiki
+dryncsnsx - https://github.com/ekardian/dryncsnsx/wiki
+
+Index
+- Keys to navigate through windows
+- What this script does
+- First configure the program if not it will fail
+- Update Databases
+- Steps for Copy dryncs and dryncsnsx
+- Mounting samba resources in Linux
+- Mounting samba resources in Windows
+- Explaining command options used with rsync
+- Explaining reports
+- Serialize files or directorios
+- Backup and Restore
+
+- KEYS TO NAVIGATE THROUGH WINDOWS
+
+  * Arrow keys for navigate on windows dialogs
+    left - top - rigth - down
+  * Press one time for select files
+  * You can write manually the directories and pressing
+    the bar for select
+  * Escape key for close windows, but not in the copy
+    process, for that press CTRL + C for interrupt
+  * Mouse work on all windows
+
+- WHAT THIS SCRIPT DOES
+
+  Scan/Collects serialized files from Local/Network
+  PC's and puts it in a text file as a database to
+  write down the files you want to copy (locally/network)
+  to another Directory/PC/USB Stick.
+
+  By example for videos, im collecting from all network
+  and stored into PC3:
+                                              
+  +--------------+     +--------------+     +-------------+ 
+  |     PC1      |     |    PC2       |     |     PCx     |
+  | file1-F1.mp4 |     | file3-F3.mp4 | ... |  ....mp4    | 
+  | file2-F2.mp4 |     | file4-F4.mp4 |     |             |
+  +--------------+     +--------------+     +-------------+
+   \________________________/
+               |
+ dryncsnsx collect this files names into PC3
+ in fallrepos file as database, 'db/fallrepos'
+               |
+              PC3
+  +------------------------------------------------+
+  | /my-local-pc3/files/file..n-F..n.mp4           |   
+  | /my-local-pc3/files/file..n-F..n.mp4           |   
+  | /PC1/shared-samba-resource-1/path/file1-F1.mp4 |
+  | /PC1/shared-samba-resource-1/path/file2-F2.mp4 |
+  | /PC2/shared-samba-resource-2/path/file3-F3.mp4 |
+  | /PC2/shared-samba-resource-2/path/file4-F4.mp4 |
+  +------------------------------------------------+ 
+
+  I  want copy  the file2-F2.mp4 and file3-F3.mp4
+
+  Write the serial "F2 and F3" 1 by 1 line to an text file,
+  by defect fcid.txt, but you can use any text file you
+  create, it does't matter if it's uppercase or lowercase.
+
+  fcid.txt content
+
+  F2
+  F3
+
+  Use the module Movies for copy this listed files from fcid.txt.
+
+  check the scripts populate-dirs-files and populate-dirs-files-ns2
+  for watch the structure that need to be organizated your files
+  for populate the database. you can run inside a directory for
+  security reason like not overwrite some dirs.
+
+  cd <cloned-repository>
+  mkdir -p $HOME/testing/
+  cp -v docs/populate-dirs-files ~/testing/
+  cd ~/testing/
+  ./populate-dirs-files
+  cd ~/
+
+  mkdir -p $HOME/testing/
+  cp -v docs/populate-dirs-files-ns2 ~/testing/
+  cd ~/testing/
+  ./populate-dirs-files-ns2
+  cd ~/
+
+  check with tree the directories structure like.
+
+  tree -d
+
+  or export to html
+
+  tree --charset=UTF-8 -T "Structure Files" -H <dir> -o output.html
+              
+- FIRST CONFIGURE THE PROGRAM IF NOT WILL FAIL
+
+  You need configure the first database (videos) at least this db,
+  even if you dont have movie files,if not, this will fail.
+
+  If you make a bad configuration?, use the default configuration again
+  $ cd ~/repository-cloned
+  $ cp -v mdialog_conf.inc mdialog_conf
+
+  Fill the medialog_conf file, inside the file there are examples:
+
+  * Path to dialog, rsync programs
+  * Path source, target for shortcut navigation files (optional)
+  * Orders, file by default for create reports and order list
+  * Path logs
+  * Source files for the database (where to find the files)
+  * Prices, Argentine currency exchange if you need
+
+- UPDATE DATABASES
+  
+  To serialize the files only uppercase words are allowed
+
+  Example.
+  If you wrote in lowercase your serialized files like this
+
+  serial used: a1234
+  so we have
+  file-video-a1234.mkv
+  in this case the copy will fail when you use any copy module
+
+  Databases are saved in plain text
+
+  * fallrepos - Video files
+  * mallrepos - Audio files in direcories
+  * jallrepos - Game in directories
+  * aallrepos - Apps in directories
+  * lallrepos - Book files
+  * callrepos - Comic files
+  
+  Write the directory path that contain the files
+  in the 'mdialog_conf' file or in the main menu,
+  option 9) Configuración -> 9) Configuración.
+  
+  Manually open mdialog_conf and fill for videos (fallrepos),
+  example, with slash at the end:
+  fallrepos="/the/path/to/video/files/"
+  
+  Run dryncs > press 9 > Press Enter > choice 1 > press enter
+  
+  Check the fallrepos file to see if was filled with the item
+  video files.
+
+  $ less fallrepos
+  
+- STEPS FOR COPY DRYNCS AND DRYNCSNSX
+
+  Both are the same but with diferent database configuration
+  see his config file "mdialog_conf" file
+
+  DRYNCS
+  Copy from 1 source to 3 target
+
+  DRYNCSNSX
+  Copy from 1 or 10+ source to 1 target
+
+  For dryncsnsx, example for Movies/Video files.
+  
+  Assuming you have everything set up, like 
+  the shared resources in the other machines or local,
+  update your database.
+  
+  In the dialog, form, explorer file, you can use the keys
+  TAB, arroy keys for jump the fields, or write in manual the path
+  and files.
+
+  For rename with serialized name you can use in the menu
+  1 Open or create order list > 9 serialize file or directorios,
+  there are scripts and programs  for automate the renamed files in the Readme.
+  https://github.com/ekardian/dryncsnsx
+  
+  1. Write the serialized files you want to copy to a
+     plain text file (.txt) or in ./fcid.txt (default) and save it.
+     One per line without extension:
+  
+     F100
+     F48
+     F7523452
+  
+     There are formated plaint text files for examples for fill
+     the sames are defined in the orders in mdialog_conf.
+  
+     fcid.txt for Movies, mcid.txt for Music, acid.txt for Apps
+     lcid.txt for books, ccid.txt for comics, jcid.txt for games
+  
+  1. Choice only one module Pressing the number key 1 or navigate
+     with the arrow key and press enter, ex. Películas (Movies)
+  2. Add name or description for the record, press enter
+  3. Se3ect the path where the files will be copied, used the TAB key
+     arrow keys, or write in manual te path and press enter
+  4. Select the plain text where are the listed files for copy
+     ex. fcid.txt, you can press space bar for select files too
+  5. Done. Option "0" to watch the logs.
+
+     Watch the logs manually, they are saved in the files:
+
+     copiados.log -> Copied files
+     fallidos.log -> fails
+     dryncs.log   -> the detailed progress of copying used for the
+                     rsync command
+
+
+- MOUNTING SAMBA RESOURCES IN LINUX
+
+  In the server side,
+  
+  For example we have a Samba shared resource called
+  MYSHARE with this configuration in /etc/samba/smb.conf
+  
+  [MYSHARE]
+    comment = My Path to share
+    path = /home/myuser/
+    Writeable = yes
+    browseable = no
+    valid users = your-samba-user
+  
+  In the local machine.
+  
+  Connecting via credentials
+  
+  $ touch ~/.smbcredentials
+  $ chmod 600 ~/.smbcredentials
+  $ nano ~/.smbcredentials
+  
+  add this lines with your samba user and password
+  
+  username=ilovesamba-user-in-the-remote-samba-server
+  password=your-samba-password-in-the-remote-samba-server
+  
+  Save, CTRL+o 
+  Exit, CTRL+x
+  
+  Mount the shared resource MYSHARE
+  
+  $ sudo mount.cifs -o credentials=~/.smbcredentials, \
+                    file_mode=0775,dir_mode=775 \
+                    //remote-ip/MYSHARE \
+                    /mnt/samba-from-other-pc
+
+  If not appear the mount.cifs command, install cifs-utils
+ 
+  For Debian, Ubuntu
+  $ sudo apt install cifs-utils
+  
+  For Fedora
+  $ sudo dnf install cifs-utils
+  
+  For Docker
+  $ sudo docker run cmd.cat/mount.cifs mount.cifs
+
+  In case still  the command "mount.cifs" not present, try:
+
+  $ sudo mount -t cifs ...
+  
+  See /proc/filesystems and /lib/modules/$(uname -r)/kernels/fs
+  for a complete list of the filesystems, The most common are
+  ext2, ext3, ext4, xfs, brtfs, vfat, sysfs, proc, nfs and cifs.
+  See 'man mount'.
+
+- MOUNTING SAMBA RESOURCES IN WINDOWS
+
+  with 2 steps you can mount a samba shared resource for dryncs
+  
+  1. Mount via windows explorer adding a new network location.
+     Login with the samba user and password
+
+     Note.
+     Dont forget the write permitions in the files shared
+     in the remote pc, need it for send the files.
+  
+  2. On cygwin terminal.
+
+     First add like a network drive: Open the windows explorer,
+     ricgth click and add a network drive, fill the remote shared pc
+     and follow the steps, you need your samba username and password for this.
+
+     then in cygwin, the mount point not need to be created, this gonna be
+     created in memore (/mnt/my-mount-point)
+
+     $ mount -f //remote-ip/shared-resource /mnt/my-mount-point
+  
+- EXPLAINING COMMAND OPTIONS USED WITH RSYNC
+
+  $ rsync -ah --info=progress2 \
+              --log-file="file.log" \
+                "source-dir" "Path-destiny"
+
+  leyend:
+
+  -a Preserve almost everything perm file with copy recursion
+  -h Output numbers in a  more human-readable format
+  --log-file Write log file
+  -R Read the 'man rsync'
+
+   Note. You can use -aP for resume failed copies. Read man rsync
+         and feel free to change the code.
+
+For more details about the recursion copy check the 'man rsync'.
+
+- EXPLAINING REPORTS
+
+  There are a directory where the reports are generated
+  
+  "reports/"
+  
+  The reports have the text extension ".txt"
+
+  If you need create your own report, all the code its in the same
+  dryncs file, in the section Reports functions.
+
+  Some configurations like the header and footer there are in the
+  mdialog_conf file.in the section 
+
+  # Header receipt/infoice
+  # Seller details
+  # Footer receipt/invoice
+
+- SERIALIZE FILES OR DIRECTORIES
+
+  dryncsnsx distinguish these letters, and must be in upper case
+  dryncsnsx will not copy if if the database was populated
+  without a upper case letters
+  
+  F for Video files, ex. F123
+  S for Series video only the directory containing it will be serialized. EX. S123
+  M for Musica files, ex. M123
+  A for Apps only the directory containing it will be serialized, ex. A123
+  J for games only the directory containing it will be serialized. ex. J123
+  L for Books (pdf, ebooks, etc), ex. L123
+  C for Comics (pdf, ebooks, etc), ex. C123
+  
+
+  How this work for a file?
+  You can write at the end file a letter with a number like this
+  Letter F with initial number like 1 and i have 3 files inside a directory
+  Result:
+
+  video-a.mp4 -> video-a-F1.mp4
+  video-b.mp4 -> video-b-F2.mp4
+  video-c.mp4 -> video-c-F3.mp4
+  
+
+  How this work in directories for music?
+
+/Álbum-Artista-a/ -> /Album-Artista-a-M10/
+  |-audio-a.mp3   ->   |-audio-a.mp3     
+  |-audio-b.mp3   ->   |-audio-b.mp3
+  |-audio-c.mp3   ->   |-audio-c.mp3
+
+/Álbum-Artista-b/ -> /Album-Artista-b-M11/
+  |-audio-d.mp3   ->   |-audio-d.mp3     
+  |-audio-e.mp3   ->   |-audio-e.mp3
+  |-audio-f.mp3   ->   |-audio-f.mp3 
+
+- BACKUP AND RESTORATION
+
+  Just follow the steps windows dialogs, done.
+  
+  This backup and compress the files and directories:
+  
+  files:
+  mdialog_conf
+
+  directories:
+  db
+  log
+  orders
+  reports
+
+  Even after an update version you con restore the copmressed
+  backup file.
+  This overwrite the same files and directories listed, without
+  affect the functionality of dryncsnsx
+
+
+------------------------------------------------------------------
+      _                                                          
+   __| |  _ __   _   _   _ __     ___   ___   _ __    ___  __  __
+  / _` | | '__| | | | | | '_ \   / __| / __| | '_ \  / __| \ \/ /
+ | (_| | | |    | |_| | | | | | | (__  \__ \ | | | | \__ \  >  < 
+  \__,_| |_|     \__, | |_| |_|  \___| |___/ |_| |_| |___/ /_/\_\
+                 |___/                                           
+
+https://github.com/ekardian/dryncsnsx#donation
+------------------------------------------------------------------
