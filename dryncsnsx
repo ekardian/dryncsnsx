@@ -98,6 +98,10 @@
 #                For reports the package coreutils, contains tr, fold. With this
 #                command the module report can print the design report.
 #
+#                --- Freebsd ---
+#
+#                gawk
+#
 #          BUGS: None. If you saw any -> https://github.com/ekardian/dryncsnsx/issues
 #
 #                Tested with https://www.shellcheck.net or from bash command
@@ -129,7 +133,8 @@
 #                - rsync for usb optimized
 #                - changed name script from dryncs to dryncsnsx
 #                - updated advice message for serialized files
-#                - updated help.txt
+#                - changed help.txt to name file dryncsnsx_wiki.txt
+#                - new help.txt
 #                - fixed some bugs
 #
 #      DONATION: https://github.com/ekardian/dryncsnsx#donation
@@ -257,14 +262,15 @@ trap "userExit" HUP QUIT TERM STOP PWR
 #exit
 
 # Checking if mdialog_conf exists
+
 verify_mdialog_conf () {
-script_path
-if [ ! -f "${PWDSCRIPT}/mdialog_conf" ]; then
-  MSG="$(printf "%s" "\nEl archivo de configuración no existe. Genere uno con la plantilla de configuración de ejmplo:\n\ncp -v "${PWDSCRIPT}/mdialog_conf.inc" "${PWDSCRIPT}/mdialog_conf\n"")"
-  dlg_msg "ERROR" "msgbox" "$BT_CONFIG"
-  clear
-  exit
-fi
+  script_path
+  if [ ! -f "${PWDSCRIPT}/mdialog_conf" ]; then
+    MSG="$(printf "%s" "\nEl archivo de configuración no existe. Genere uno con la plantilla de configuración de ejmplo:\n\ncp -v "${PWDSCRIPT}/mdialog_conf.inc" "${PWDSCRIPT}/mdialog_conf\n"")"
+    dlg_msg "ERROR" "msgbox" "$BT_CONFIG"
+    clear
+    exit
+  fi
 }
 
 # Function for dump the log date errors
@@ -314,6 +320,14 @@ FSWIDTH=70
 # Report dimension --msgbox
 RMSGHEIGHT="31"
 RMSGWIDTH="47"
+
+# functions for the advices messages of dialog 
+
+po_msg_orders_yesno () {
+  po_advice_order_yesno_video="\nLas minúsculas se convertirán en mayúsculas al guardar\n\n- Si.Usar archivos por defecto para Videos fcid.txt\n- No. Usar otro archivo"
+  advice_order_yesno_music="\nLas minúsculas se convertirán en mayúsculas al guardar\n\n- Si.Usar archivos por defecto para Videos fcid.txt\n- No. Usar otro archivo"
+}
+
 
 main () {
 
@@ -366,6 +380,7 @@ esac
 ###################
 
 # Data register for customers: name client, date, log
+
 customerdatareg () {
   logcopy=$(printf "%s" "\n\n--Cliente: $cliente - "$(date +%Y-%m-%d-%Hh:%Mm)"\n" >> "$copiadoslog")
   logrip=$(printf "%s" "\n\n--Cliente: $cliente - "$(date +%Y-%m-%d-%Hh:%Mm)"\n" >> "$fallidoslog")
@@ -405,7 +420,7 @@ has_duplicates () {
 ###################
 
 orders () {
-  
+  po_msg_orders_yesno 
   clear
   printf "\n"
   printf "%s\n" "$SCRIPTNAME - $VERSION"
@@ -422,9 +437,10 @@ orders () {
     case $choice in
       "Películas")
         # Order videos
+
         "$DLG" --title "\Z0Escojer lista de pedido de Videos" \
           --backtitle "$BT_ORDER_VIDEO" --colors --stdout \
-          --yesno "\nUsar el archivo de pedido por defecto para Vídeos fcid.txt?, si escoge no, abra a continuación el archivo que contiene el pedido." 0 0
+          --yesno "$(printf "%s\n" "$po_advice_order_yesno_video")" 0 0
         
         sexit=$?
         case $sexit in
@@ -448,6 +464,7 @@ orders () {
               1|255)
                 MSG="$(printf "%s" "\nOrden cancelada (Cod. $sexit)")"
                 dlg_msg "Pedido de Videos" "msgbox" "$BT_ORDER_VIDEO"
+
                 orders
                 ;;
             esac
@@ -462,8 +479,7 @@ orders () {
             case $sexit in
               0)
                 # checking otherorigin variable it is not a file with:
-                # '! -e' for file/path
-                # and '-d' for directory
+                # '! -e' for file/path and '-d' for directory
                 if [ ! -e "$otherorigin" ] || [ -d "$otherorigin" ]; then
                   MSG=$(printf "%s" "\n${otherorigin} no existe.")
                   dlg_msg "Orden de pedido de Video" "msgbox" "$BT_ORDER_VIDEO"
@@ -505,7 +521,6 @@ orders () {
             dlg_msg "Orden de Pedido de Video" "msgbox" "$BT_ORDER_VIDEO"
             orders
             ;;
-
         esac
         break
       ;;
@@ -533,7 +548,6 @@ orders () {
                 drop_spaces_lowtoupcase "$morder" "m" "M" "$morder"
                 has_duplicates "$morder" "Orden de Pedido de Música" "msgbox" "$BT_ORDER_MUSIC"
 
-
                 orders
                 ;;
               1|255)
@@ -552,8 +566,7 @@ orders () {
             case $sexit in
               0)
                 # checking otherorigin variable it is not a file with:
-                # '! -e' for file/path
-                # and '-d' for directory
+                # '! -e' for file/path and '-d' for directory
                 if  [ ! -e "$otherorigin" ] || [ -d "$otherorigin" ]; then
                   MSG=$(printf "%s" "\n${otherorigin} no existe.")
                   dlg_msg "Orden de pedido de Música" "msgbox" "$BT_ORDER_MUSIC"
@@ -562,6 +575,7 @@ orders () {
                   origin=$(dialog --title "\Z0Pedido de Música" \
                     --backtitle "$BT_ORDER_MUSIC" --colors --stdout \
                     --editbox "$otherorigin" 15 45)
+
                   sexit=$?
                   case $sexit in
                     0)
@@ -640,8 +654,7 @@ orders () {
             case $sexit in
               0)
                 # checking otherorigin variable it is not a file with:
-                # '! -e' for file/path
-                # and '-d' for directory
+                # '! -e' for file/path and '-d' for directory
                 if  [ ! -e "$otherorigin" ] || [ -d "$otherorigin" ]; then
                   MSG=$(printf "%s" "\n${otherorigin} no existe.")
                   dlg_msg "Orden de pedido de Series" "msgbox" "$BT_ORDER_SERIES"
@@ -650,6 +663,7 @@ orders () {
                   origin=$(dialog --title "\Z0Pedido de Series" \
                     --backtitle "$BT_ORDER_SERIES" --colors --stdout \
                     --editbox "$otherorigin" 15 45)
+
                   sexit=$?
                   case $sexit in
                     0)
@@ -683,9 +697,7 @@ orders () {
             orders
             ;;
         esac
-
         break
-      
       ;;
 
       "Juegos")
@@ -700,6 +712,7 @@ orders () {
             origen=$(dialog --title "\Z0Pedido de Juegos" \
              --backtitle "$BT_ORDER_JUEGOS" --colors --ok-label "Guardar" --stdout \
              --editbox "$jorder" 15 45)
+        
             sexit=$?
             case $sexit in
               0)
@@ -728,8 +741,7 @@ orders () {
             case $sexit in
               0)
                 # checking otherorigin variable it is not a file with:
-                # '! -e' for file/path
-                # and '-d' for directory
+                # '! -e' for file/path and '-d' for directory
                 if  [ ! -e "$otherorigin" ] || [ -d "$otherorigin" ]; then
                   MSG=$(printf "%s" "\n${otherorigin} no existe")
                   dlg_msg "Orden de Pedido de Juegos" "msgbox" "$BT_ORDER_JUEGOS"
@@ -817,8 +829,7 @@ orders () {
             case $sexit in
               0)
                 # checking otherorigin variable it is not a file with:
-                # '! -e' for file/path
-                # and '-d' for directory
+                # '! -e' for file/path and '-d' for directory
                 if  [ ! -e "$otherorigin" ] || [ -d "$otherorigin" ]; then
                   MSG=$(printf "%s" "\n${otherorigin} no existe")
                   dlg_msg "Orden de pedidos de Apps" "msgbox" "$BT_ORDER_APPS"
@@ -861,7 +872,6 @@ orders () {
             orders
             ;;
         esac
-
         break
       ;;
 
@@ -906,8 +916,7 @@ orders () {
             case $sexit in
               0)
                 # checking otherorigin variable it is not a file with:
-                # '! -e' for file/path and:
-                # '-d' for directory
+                # '! -e' for file/path and: '-d' for directory
                 if  [ ! -e "$otherorigin" ] || [ -d "$otherorigin" ]; then
                   MSG=$(printf "%s" "${otherorigin} no existe")
                   dlg_msg "Orden de pedidos de Libros" "msgbox" "$BT_ORDER_LIBROS"
@@ -995,8 +1004,7 @@ orders () {
             case $sexit in
               0)
                 # checking otherorigin variable it is not a file with:
-                # '! -e' for file/path
-                # and '-d' for directory
+                # '! -e' for file/path and '-d' for directory
                 if  [ ! -e "$otherorigin" ] || [ -d "$otherorigin" ]; then
                   MSG=$(printf "%s" "${otherorigin} no existe")
                   dlg_msg "Orden de pedidos de Comics" "msgbox" "$BT_ORDER_COMICS"
@@ -1047,7 +1055,6 @@ orders () {
         origin=$(dialog --title "\Z0Seleccionar un Directorio" \
           --backtitle "$BT_CREATE_FILE" --colors --ok-label "Seleccionar" --stdout --help-button \
           --fselect "$dialogorig" "$FSHEIGHT" "$FSWIDTH")
-        # check if exist a file for not rename and if its not a directory for create a new file
         
         sexit=$?
         case $sexit in
@@ -1104,7 +1111,6 @@ orders () {
         break
       ;;
       "Volver al Menú Principal")
-        #return
         main
         break
       ;;
@@ -1196,7 +1202,6 @@ reports () {
                 dlg_msg "Reporte de Video" "msgbox" "$BT_REPORT_VIDEO"
                 return 1
               fi
-             
               
               pedido=$(cat "$origen")
   
@@ -1243,6 +1248,7 @@ reports () {
   
               sed -i '/^[[:space:]]*$/d' "$origen"
               lowtoupcase=$(sed -i "s/f/F/g" "$origen")
+
               while read -r line
               do
                 lct=$(cat "$fallrepos" | grep -iwm 1 "$line")
@@ -1276,11 +1282,12 @@ reports () {
                 # Total items contados
                 let qty=qty+1
               done < "$origen"
+              
               # List non-existent items
               tempnoitem=$(cat "$tempfile")
   
               # Sum items size in Kb and divide by 1024 for convert to Mb
-  
+              
               grep . "$tempsumsize2" | paste -sd+ | bc -l > "$tempsumsize3"
               printf "%s\n" "1024" >> "$tempsumsize3"
               grep . "$tempsumsize3" | paste -sd/ | bc -l > "$tempsumsize4"
@@ -1297,7 +1304,6 @@ reports () {
               #printf "%s\n" "$tcmbsumsize" > testermb.txt
   
               # Cálculo cantidades, precios
-              #let precio=qty4k*"$p4k"+qtyimax*"$pimax"+qtyremux*"$premux"+qtyripp*"$prip"
               let precio=qty4k*"$p4k"+qtyimax*"$pimax"+qtyremux*"$premux"
               let qtydef=qtydef-qtyremux-qtyimax-qty4k-qtyripp
               let pqtyripp=qtyripp*"$prip"
@@ -1427,7 +1433,7 @@ EOF
                       clear
 
                       # Check if lp are installed. For lp command install cups
-                      [ $(which lp) ] ; if [ $(printf $?) = 1 ]; then 
+                      [ $(command -v lp) ] ; if [ $(printf $?) = 1 ]; then 
                       MSG=$(printf "\nComando lp no encontrado. La aplicaciión cups no está instalada.")
                       dlg_msg "Configuración - Respaldo" "msgbox" "$BT_CONFIG"
                       return 1
@@ -2771,7 +2777,6 @@ EOF
               pedido=$(cat "$origen")
   
               # Counter
-  
               qty=0
               qtyc=0
   
@@ -3145,6 +3150,7 @@ movies () {
                     if [ "$lct2" = "$line" ]; then
                       # Imprimiendo la línea completa de fallrepos que contiene $line
                       fuente=$(grep -Piwm 1 "$line" "$fallrepos")
+                      
                       clear
                       copyprogress "$BT_VIDEO"
 
@@ -3160,10 +3166,12 @@ movies () {
                       let counterf=counterf+1
                     fi
                   done < "$origen"
+
                   let totalpedido=counterc+counterf
                   cp "$logo" "$destino"
                   cp "$urlbf" "$destino"
                   pedido=$(cat "$origen")
+
                   "$DLG" --title "\Z0CVideos - Copia Finalizada" \
                     --backtitle "$BT_VIDEO" --colors --ok-label "Continuar" --stdout \
                     --msgbox "\n
@@ -3334,6 +3342,7 @@ music () {
                             lct2=$(grep -Piowm 1 "$line" "$mallrepos")
                             if [ "$lct2" = "$line" ]; then
                               fuente=$(grep -Piwm 1 "$line" "$mallrepos")
+                              
                               clear
                               copyprogress "$BT_MUSIC"
 
@@ -3349,6 +3358,7 @@ music () {
                               let counterf=counterf+1
                             fi
                           done < "$origen"
+
                           let totalpedido=counterc+counterf
     
                           report_music_copied
@@ -3361,6 +3371,7 @@ music () {
                             lct2=$(grep -Piowm 1 "$line" "$mallrepos")
                             if [ "$lct2" = "$line" ]; then
                               fuente=$(grep -Piwm 1 "$line" "$mallrepos")
+                              
                               clear
                               copyprogress "$BT_MUSIC"
 
@@ -3495,6 +3506,7 @@ series () {
                     lct2=$(grep -Piowm 1 "$line" "$sallrepos")
                     if [ "$lct2" = "$line" ]; then
                       fuente=$(grep -Piwm 1 "$line" "$sallrepos")
+                      
                       clear
                       copyprogress "$BT_SERIES"
                       
@@ -3510,10 +3522,12 @@ series () {
                       let counterf=counterf+1
                     fi
                   done < "$origen"
+
                   let totalpedido=counterc+counterf
                   cp "$logo" "$destino"
                   cp "$urlbm" "$destino"
                   pedido=$(cat "$origen")
+
                   "$DLG" --title "\Z0Series - Copia Finalizada" \
                     --backtitle "$BT_SERIES" --colors --ok-label "Continuar" --stdout \
                     --msgbox "\n
@@ -3638,6 +3652,7 @@ games () {
                     lct2=$(grep -Piowm 1 "$line" "$jallrepos")
                     if [ "$lct2" = "$line" ]; then
                       fuente=$(grep -Piwm 1 "$line" "$jallrepos")
+                      
                       clear
                       copyprogress "$BT_JUEGOS"
 
@@ -3653,10 +3668,12 @@ games () {
                       let counterf=counterf+1
                     fi
                   done < "$origen"
+                  
                   let totalpedido=counterc+counterf
                   cp "$logo" "$destino"
                   cp "$urlbm" "$destino"
                   pedido=$(cat "$origen")
+
                   "$DLG" --title "\Z0Juegos - Copia Finalizada" \
                     --backtitle "$BT_JUEGOS" --colors --ok-label "Continuar" --stdout \
                     --msgbox "\n
@@ -3781,6 +3798,7 @@ apps () {
                     lct2=$(grep -Piowm 1 "$line" "$aallrepos")
                     if [ "$lct2" = "$line" ]; then
                       fuente=$(grep -Piwm 1 "$line" "$aallrepos")
+                      
                       clear
                       copyprogress "$BT_APPS"
 
@@ -3796,10 +3814,12 @@ apps () {
                       let counterf=counterf+1
                     fi
                   done < "$origen"
+                  
                   let totalpedido=counterc+counterf
                   cp "$logo" "$destino"
                   cp "$urlbm" "$destino"
                   pedido=$(cat "$origen")
+
                   "$DLG" --title "\Z0Apps - Copia Finalizada" \
                     --backtitle "$BT_APPS" --colors --ok-label "Continuar" --stdout \
                     --msgbox "\n
@@ -3952,10 +3972,12 @@ books () {
                       let counterf=counterf+1
                     fi
                   done < "$origen"
+
                   let totalpedido=counterc+counterf
                   cp "$logo" "$destino"
                   cp "$urlbf" "$destino"
                   pedido=$(cat "$origen")
+
                   "$DLG" --title "\Z0Libros - Copia Finalizada" \
                     --backtitle "$BT_LIBROS" --colors --ok-label "Continuar" --stdout \
                     --msgbox "\n
@@ -4108,10 +4130,12 @@ comics () {
                       let counterf=counterf+1
                     fi
                   done < "$origen"
+
                   let totalpedido=counterc+counterf
                   cp "$logo" "$destino"
                   cp "$urlbf" "$destino"
                   pedido=$(cat "$origen")
+
                   "$DLG" --title "\Z0Comics - Copia Finalizada" \
                     --backtitle "$BT_COMICS" --colors --ok-label "Continuar" --stdout \
                     --msgbox "\n
@@ -4206,7 +4230,7 @@ printf "\n"
         printf "\n" 
 
         printf "En progreso ...\n\n"
-        sleep 3
+        sleep 1 
 
         printf "" > "$fallrepos"    # x copy path
         printf "" > "$sfallrepos"   # x print size video files 
@@ -4234,8 +4258,27 @@ printf "\n"
           fi
         done
 
-        MSG=$(cat "$Db_log")
-        dlg_msg "Base de Datos - Log general" "msgbox" "$BT_MUSIC"
+        # checking if exits lowercase letters in the database for video
+        
+        check_video_db_lowercase=$(awk 'match($0, /[a-z0-9]+[.][^.]*$/) { print substr($0, RSTART, RLENGTH) }' $fallrepos  | grep -oE '[[:lower:]][[:digit:]]+' | grep -om 1 'f')
+
+        if [ "$check_video_db_lowercase" = f ]; then
+
+          printf "" > "$fallrepos"    # x copy path
+          printf "" > "$sfallrepos"   # x print size video files 
+          printf "" > "$xfallrepos"   # x module search
+          sleep 1
+
+          MSG=$(printf "%s" "\nHay letras minúsculas en los archivos serializados.\nEdite el archivo y cambie la serialización a mayúscula.\n\nEjemplo: F123")
+          dlg_msg "Base de Datos" "msgbox" "$BT_VIDEO"
+
+          configs
+          break
+
+        else
+          MSG=$(cat "$Db_log")
+          dlg_msg "Base de Datos - Log general" "msgbox" "$BT_VIDEO"
+        fi
 
         configs
         break
@@ -4253,7 +4296,7 @@ printf "\n"
         printf "\n"
 
         printf "En progreso ...\n\n"
-        sleep 3
+        sleep 1 
 
         # for more paths add to mdialog_conf and fill the s_path array like
         # m_path=("$msourcepath1" "$msourcepath2" "...")
@@ -4305,8 +4348,29 @@ printf "\n"
           fi
         done < "$Pmlct"
 
-        MSG=$(cat "$Db_log")
-        dlg_msg "Base de Datos - Log general" "msgbox" "$BT_MUSIC"
+        # checking if exits lowercase letters in the database for Music
+
+        check_music_db_lowercase=$(awk 'match($0, /[a-z0-9]+$/) { print substr($0, RSTART, RLENGTH) }' "$mallrepos" | grep -oE '[[:lower:]][[:digit:]]+' | grep -om 1 'm')
+
+        if [ "$check_music_db_lowercase" = m ]; then
+
+          printf "" > "$mallrepos"    # x copy path
+          printf "" > "$smallrepos"   # x sum items, reports
+          printf "" > "$xmallrepos"   # x search Albums + tracks numbers
+          printf "" > "$xmallrepos2"  # x search Tracks with file size + LCT Code
+          printf "" > "$pmallrepos3"  # x db temp x LCT Codes > $Pmlct
+                                  #   "$pmlct" Music LCT Codes
+          sleep 1                                  
+
+          MSG=$(printf "%s" "\nHay letras minúsculas en los archivos serializados.\nEdite el archivo y cambie la serialización a mayúscula.\n\nEjemplo: M123")
+          dlg_msg "Base de Datos" "msgbox" "$BT_MUSIC"
+
+          configs
+          break
+        else
+          MSG=$(cat "$Db_log")
+          dlg_msg "Base de Datos - Log general" "msgbox" "$BT_MUSIC"
+        fi
 
         configs
         break
@@ -4324,7 +4388,7 @@ printf "\n"
         printf "\n"
 
         printf "En progreso ...\n\n"
-        sleep 3
+        sleep 1
 
         # for more paths add to mdialog_conf and fill the s_path array like
         # s_path=("$msourcepath1" "$msourcepath2" "...")
@@ -4334,7 +4398,7 @@ printf "\n"
         printf "" > "$xsallrepos"   # x search Season + video files numbers
         printf "" > "$xsallrepos2"  # x search Episodes with file size + LCT Code
         printf "" > "$psallrepos3"  # x db temp x LCT Codes > $Pslct
-                                  #   "$pslct" Series LCT Codes 
+                                    #   "$pslct" Series LCT Codes
 
         s_path=("$ssourcepath1" "$ssourcepath2" "$ssourcepath3" "$ssourcepath4" "$ssourcepath5" "$ssourcepath6" "$ssourcepath7" "$ssourcepath8" "$ssourcepath9" "$ssourcepath10")
        
@@ -4376,11 +4440,34 @@ printf "\n"
           fi
         done < "$Pslct"
 
-        MSG=$(cat "$Db_log")
-        dlg_msg "Base de Datos - Log general" "msgbox" "$BT_SERIES"
+        # checking if exits lowercase letters in the database for Series
 
-        configs
-        break
+        check_serie_db_lowercase=$(awk 'match($0, /[a-z0-9]+$/) { print substr($0, RSTART, RLENGTH) }' "$mallrepos" | grep -oE '[[:lower:]][[:digit:]]+' | grep -om 1 's')
+
+        if [ "$check_serie_db_lowercase" = s ]; then
+          printf "" > "$sallrepos"    # x copy path
+          printf "" > "$ssallrepos"   # x sum items, reports
+          printf "" > "$xsallrepos"   # x search Season + video files numbers
+          printf "" > "$xsallrepos2"  # x search Episodes with file size + LCT Code
+          printf "" > "$psallrepos3"  # x db temp x LCT Codes > $Pslct
+                                      #   "$pslct" Series LCT Codes
+          sleep 1
+
+          MSG=$(printf "%s" "\nHay letras minúsculas en los archivos serializados.\nEdite el archivo y cambie la serialización a mayúscula.\n\nEjemplo: S123")
+          dlg_msg "Base de Datos" "msgbox" "$BT_SERIES"
+
+          configs
+          break
+
+        else
+
+          MSG=$(cat "$Db_log")
+          dlg_msg "Base de Datos - Log general" "msgbox" "$BT_SERIES"
+  
+          configs
+          break
+
+        fi
 
       ;;
       "Update Juegos")
@@ -4396,7 +4483,7 @@ printf "\n"
         printf "\n"
         
         printf "En progreso ...\n\n"
-        sleep 3
+        sleep 1 
 
         printf "" > "$jallrepos"    # x copy path
         printf "" > "$sjallrepos"   # x sum items copied
@@ -4424,11 +4511,29 @@ printf "\n"
           fi
         done
 
-        MSG=$(cat "$Db_log")
-        dlg_msg "Base de Datos - Log general" "msgbox" "$BT_MUSIC"
-        
-        configs
-        break
+        # checking if exits lowercase letters in the database for Games
+
+        check_game_db_lowercase=$(awk 'match($0, /[a-z0-9]+$/) { print substr($0, RSTART, RLENGTH) }' "$mallrepos" | grep -oE '[[:lower:]][[:digit:]]+' | grep -om 1 'j')
+
+        if [ "$check_game_db_lowercase" = j ]; then
+          printf "" > "$jallrepos"    # x copy path
+          printf "" > "$sjallrepos"   # x sum items copied
+          printf "" > "$xjallrepos"   # x modules search
+          sleep 1
+
+          MSG=$(printf "%s" "\nHay letras minúsculas en los archivos serializados.\nEdite el archivo y cambie la serialización a mayúscula.\n\nEjemplo: J123")
+          dlg_msg "Base de Datos" "msgbox" "$BT_JUEGOS"
+
+          configs
+          break
+        else
+
+          MSG=$(cat "$Db_log")
+          dlg_msg "Base de Datos - Log general" "msgbox" "$BT_JUEGOS"
+          
+          configs
+          break
+        fi
       ;;
       "Update Apps")
         
@@ -4443,7 +4548,7 @@ printf "\n"
         printf "\n"
 
         printf "En progreso ...\n\n"
-        sleep 3
+        sleep 1 
 
         printf "" > "$aallrepos"    # x copy path
         printf "" > "$saallrepos"   # x print size video files 
@@ -4471,11 +4576,29 @@ printf "\n"
           fi
         done
 
-        MSG=$(cat "$Db_log")
-        dlg_msg "Base de Datos - Log general" "msgbox" "$BT_MUSIC"
+        # checking if exits lowercase letters in the database for Apps
 
-        configs
-        break
+        check_app_db_lowercase=$(awk 'match($0, /[a-z0-9]+$/) { print substr($0, RSTART, RLENGTH) }' "$mallrepos" | grep -oE '[[:lower:]][[:digit:]]+' | grep -om 1 'a')
+
+        if [ "$check_app_db_lowercase" = a ]; then
+          printf "" > "$aallrepos"    # x copy path
+          printf "" > "$saallrepos"   # x print size video files 
+          printf "" > "$xaallrepos"   # x module search
+          sleep 1
+
+          MSG=$(printf "%s" "\nHay letras minúsculas en los archivos serializados.\nEdite el archivo y cambie la serialización a mayúscula.\n\nEjemplo: A123")
+          dlg_msg "Base de Datos" "msgbox" "$BT_APPS"
+
+          configs
+          break
+
+        else
+          MSG=$(cat "$Db_log")
+          dlg_msg "Base de Datos - Log general" "msgbox" "$BT_APPS"
+  
+          configs
+          break
+        fi
       ;;
       "Update Libros")
 
@@ -4518,8 +4641,27 @@ printf "\n"
           fi
         done
 
-        MSG=$(cat "$Db_log")
-        dlg_msg "Base de Datos - Log general" "msgbox" "$BT_MUSIC"
+        # checking if exits lowercase letters in the database for Books 
+        
+        check_book_db_lowercase=$(awk 'match($0, /[a-z0-9]+[.][^.]*$/) { print substr($0, RSTART, RLENGTH) }' $lallrepos  | grep -oE '[[:lower:]][[:digit:]]+' | grep -om 1 'l')
+
+        if [ "$check_book_db_lowercase" = f ]; then
+
+          printf "" > "$lallrepos"    # x copy path
+          printf "" > "$slallrepos"   # x sum items, reports
+          printf "" > "$xlallrepos"   # x search Albums + tracks numbers
+          sleep 1
+
+          MSG=$(printf "%s" "\nHay letras minúsculas en los archivos serializados.\nEdite el archivo y cambie la serialización a mayúscula.\n\nEjemplo: L123")
+          dlg_msg "Base de Datos" "msgbox" "$BT_LIBROS"
+
+          configs
+          break
+
+        else
+          MSG=$(cat "$Db_log")
+          dlg_msg "Base de Datos - Log general" "msgbox" "$BT_LIBROS"
+        fi
 
         configs
         break
@@ -4537,7 +4679,7 @@ printf "\n"
         printf "\n"
 
         printf "En progreso ...\n\n"
-        sleep 3
+        sleep 1 
 
         # for more paths add to mdialog_conf and fill the s_path array like
         # c_path=("cmsourcepath1" "csourcepath2" "...")
@@ -4565,8 +4707,26 @@ printf "\n"
           fi
         done
 
-        MSG=$(cat "$Db_log")
-        dlg_msg "Base de Datos - Log general" "msgbox" "$BT_MUSIC"
+        # checking if exits lowercase letters in the database for Comics
+        
+        check_comic_db_lowercase=$(awk 'match($0, /[a-z0-9]+[.][^.]*$/) { print substr($0, RSTART, RLENGTH) }' "$callrepos"  | grep -oE '[[:lower:]][[:digit:]]+' | grep -om 1 'c')
+
+        if [ "$check_comic_db_lowercase" = c ]; then
+          printf "" > "$callrepos"    # x copy path
+          printf "" > "$scallrepos"   # x sum items, reports
+          printf "" > "$xcallrepos"   # x search Albums + tracks numbers
+          sleep 1
+
+          MSG=$(printf "%s" "\nHay letras minúsculas en los archivos serializados.\nEdite el archivo y cambie la serialización a mayúscula.\n\nEjemplo: C123")
+          dlg_msg "Base de Datos" "msgbox" "$BT_COMICS"
+
+          configs
+          break
+
+        else
+          MSG=$(cat "$Db_log")
+          dlg_msg "Base de Datos - Log general" "msgbox" "$BT_COMICS"
+        fi
         
         configs
         break
@@ -4575,8 +4735,10 @@ printf "\n"
         clear
         MSG=$(printf "\n";lsblk -o PATH,LABEL,FSTYPE,PTTYPE,FSSIZE,FSUSED,MOUNTPOINT)
         dlg_msg "Configuración Base de Datos - Dispositivos Montados y Tamaño" "msgbox" "$BT_CONFIG"
+        
         MSG=$(printf "\n";df -H)
         dlg_msg "Configuración Base de Datos - Dispositivos Montados y Tamaño" "msgbox" "$BT_CONFIG"
+        
         configs
         break
       ;;
@@ -4586,6 +4748,7 @@ printf "\n"
         "$DLG" --title "\Z0Configuración Base de Datos" \
           --backtitle "$BT_CONFIG" --colors --stdout \
           --textbox "$PWDSCRIPT/mdialog_conf" 22 77
+        
         #verconfig=$(grep -E "^(.*=)+" mdialog_conf) # old script
         configs
         break
@@ -4702,6 +4865,7 @@ printf "\n"
           printf "%s\n" "${ans}" > "$tempconf"
           destino=$(sed "1q;d" "$tempconf")
           origen=$(sed "2q;d" "$tempconf")
+          
           # Repositories
           music=$(sed "3q;d" "$tempconf")
           movie=$(sed "4q;d" "$tempconf")
@@ -4710,6 +4874,7 @@ printf "\n"
           libros=$(sed "7q;d" "$tempconf")
           juegos=$(sed "8q;d" "$tempconf")
           apps=$(sed "9q;d" "$tempconf")
+          
           # more repositories
           music2=$(sed "10q;d" "$tempconf")
           music3=$(sed "11q;d" "$tempconf")
@@ -4739,45 +4904,56 @@ printf "\n"
           juegos3=$(sed "35q;d" "$tempconf")
           apps2=$(sed "36q;d" "$tempconf")
           apps3=$(sed "37q;d" "$tempconf")
+          
           # Exchange, prices
           exchboar=$(sed "38q;d" "$tempconf")
+          
           # Movies prices
           pp4k=$(sed "39q;d" "$tempconf")
           ppimax=$(sed "40q;d" "$tempconf")
           ppremux=$(sed "41q;d" "$tempconf")
           pprip=$(sed "42q;d" "$tempconf")
           ppdef=$(sed "43q;d" "$tempconf")
+          
           # Series prices
           pps4k=$(sed "44q;d" "$tempconf")
           ppsrip=$(sed "45q;d" "$tempconf")
           ppsdef=$(sed "46q;d" "$tempconf")
+          
           # Music prices
           ppalbum=$(sed "47q;d" "$tempconf")
+          
           # Games prices
           ppgame1=$(sed "48q;d" "$tempconf")
           ppgame2=$(sed "49q;d" "$tempconf")
           ppgame3=$(sed "50q;d" "$tempconf")
           ppgame4=$(sed "51q;d" "$tempconf")
           ppgame5=$(sed "52q;d" "$tempconf")
+          
           # Apps prices
           ppapp1=$(sed "53q;d" "$tempconf")
           ppapp2=$(sed "54q;d" "$tempconf")
           ppapp3=$(sed "55q;d" "$tempconf")
           ppapp4=$(sed "56q;d" "$tempconf")
           ppapp5=$(sed "57q;d" "$tempconf")
+          
           # Books prices
           ppbook=$(sed "58q;d" "$tempconf")
+          
           # Comics prices
           ppcomic=$(sed "59q;d" "$tempconf")
+          
           # Path programs
           dialogapp=$(sed "60q;d" "$tempconf")
           rsyncapp=$(sed "61q;d" "$tempconf")
+          
           # Password for serialize files
           serialpass=$(sed "62q;d" "$tempconf")
 
           # Updating configuration
           sed -i -r "s#^(dialogdest=).*#\1\"$destino\"#" "$configfile"
           sed -i -r "s#^(dialogorig=).*#\1\"$origen\"#" "$configfile"
+          
           # Repositories
           sed -i -r "s#^(msourcepath1=).*#\1\"$music\"#" "$configfile"
           sed -i -r "s#^(fsourcepath1=).*#\1\"$movie\"#" "$configfile"
@@ -4786,6 +4962,7 @@ printf "\n"
           sed -i -r "s#^(lsourcepath1=).*#\1\"$libros\"#" "$configfile"
           sed -i -r "s#^(jsourcepath1=).*#\1\"$juegos\"#" "$configfile"
           sed -i -r "s#^(asourcepath1=).*#\1\"$apps\"#" "$configfile"
+          
           # more repositories
           sed -i -r "s#^(msourcepath2=).*#\1\"$music2\"#" "$configfile" 
           sed -i -r "s#^(msourcepath3=).*#\1\"$music3\"#" "$configfile" 
@@ -4815,8 +4992,10 @@ printf "\n"
           sed -i -r "s#^(jsourcepath3=).*#\1\"$juegos3\"#" "$configfile"
           sed -i -r "s#^(asourcepath2=).*#\1\"$apps2\"#" "$configfile"
           sed -i -r "s#^(asourcepath3=).*#\1\"$apps3\"#" "$configfile"
+          
           # Exchanges, prices
           sed -i -r "s#^(argchg=).*#\1\"$exchboar\"#" "$configfile"
+          
           # Movies prices
           sed -i -r "s#^(p4k=).*#\1\"$pp4k\"#" "$configfile"
           sed -i -r "s#^(pimax=).*#\1\"$ppimax\"#" "$configfile"
@@ -4825,38 +5004,45 @@ printf "\n"
           sed -i -r "s#^(prip=).*#\1\"$pprip\"#" "$configfile"
 
           sed -i -r "s#^(pdef=).*#\1\"$ppdef\"#" "$configfile"
-          # Series prices
           
+          # Series prices
           sed -i -r "s#^(ps4k=).*#\1\"$pps4k\"#" "$configfile"
           sed -i -r "s#^(psrip=).*#\1\"$ppsrip\"#" "$configfile"
           sed -i -r "s#^(psdef=).*#\1\"$ppsdef\"#" "$configfile"
 
           # Music prices
           sed -i -r "s#^(palbum=).*#\1\"$ppalbum\"#" "$configfile"
+          
           # Games prices
           sed -i -r "s#^(pgame1=).*#\1\"$ppgame1\"#" "$configfile"
           sed -i -r "s#^(pgame2=).*#\1\"$ppgame2\"#" "$configfile"
           sed -i -r "s#^(pgame3=).*#\1\"$ppgame3\"#" "$configfile"
           sed -i -r "s#^(pgame4=).*#\1\"$ppgame4\"#" "$configfile"
           sed -i -r "s#^(pgame5=).*#\1\"$ppgame5\"#" "$configfile"
+          
           # Apps prices
           sed -i -r "s#^(papp1=).*#\1\"$ppapp1\"#" "$configfile"
           sed -i -r "s#^(papp2=).*#\1\"$ppapp2\"#" "$configfile"
           sed -i -r "s#^(papp3=).*#\1\"$ppapp3\"#" "$configfile"
           sed -i -r "s#^(papp4=).*#\1\"$ppapp4\"#" "$configfile"
           sed -i -r "s#^(papp5=).*#\1\"$ppapp5\"#" "$configfile"
+          
           # Books prices
           sed -i -r "s#^(pbook=).*#\1\"$ppbook\"#" "$configfile"
+          
           # Comics prices
           sed -i -r "s#^(pcomic=).*#\1\"$ppcomic\"#" "$configfile"
+          
           # Programs
           sed -i -r "s#^(DLG=).*#\1\"$dialogapp\"#" "$configfile"
           sed -i -r "s#^(RSYNC=).*#\1\"$rsyncapp\"#" "$configfile"
+          
           # Password for serialized files
           sed -i -r "s#^(PASSWARNING=).*#\1\"$serialpass\"#" "$configfile"
 
           MSG=$(printf "\nConfiguración Guardada.\n\nEl programa se cerrará automáticamente para que refleje la nueva configuración.\n\nLuego Vuelva a ejecutar dryncsnsx.")
           dlg_msg "Configuración Base de Datos" "msgbox" "$BT_CONFIG"
+          
           clear
           exit 0
         else
@@ -4917,8 +5103,10 @@ printf "\n"
         printf "" > "$lorder" # Clean Libros order
         printf "" > "$jorder" # Clean Juegos order
         printf "" > "$aorder" # Clean Apps order
+        
         MSG=$(printf "\nPedidos Limpiados.\n\nmcid.txt - Música\nfcid.txt - Videos\nscid.txt - Series\nccid.txt - Comics\nlcid.txt - Libros\njcid.txt - Juegos\nacid.txt - Apps\n")
         dlg_msg "Configuración Base de Datos - Limpieza de Pedidos" "msgbox" "$BT_CONFIG"
+        
         configs
         break
       ;;
@@ -4928,17 +5116,18 @@ printf "\n"
         printf "" > "$fallidoslog"
         printf "" > "$rsynclog"
         printf "" > "$Db_log"
+        
         MSG=$(printf "\nLogs Limpiados.\n")
         dlg_msg "Configuración Base de Datos - Limpieza de Logs" "msgbox" "$BT_CONFIG"
+        
         configs
         break
       ;;
       "Crear Respaldo")
-        
         clear
         
         # Check if zip and unzip are installed
-        [ $(which zip) ] && [ $(which unzip) ] ; if [ $(printf $?) = 1 ]; then 
+        [ $(command -v zip) ] && [ $(command -v unzip) ] ; if [ $(printf $?) = 1 ]; then 
         MSG=$(printf "\nLas aplicaciones: zip, unzip, no están instaladas.")
         dlg_msg "Configuración - Respaldo" "msgbox" "$BT_CONFIG"
         return 1
@@ -4954,13 +5143,14 @@ printf "\n"
         printf " En progreso ...\n\n"
 
         TIMESTAMP=$(date +%Y-%m-%d_%T)
-        ZIP_PATH=$(which zip)
+        ZIP_PATH=$(command -v zip)
         script_path
         cd "$PWDSCRIPT"
         "$ZIP_PATH" "$PWDSCRIPT/backup/$NAMESCRIPT-$VERSION-$TIMESTAMP.zip" -rq db log orders reports mdialog_conf
         sleep 3
         MSG=$(printf "%s" "\n Respaldo Completado en el directorio backup:\n\n Directorios respaldados:\n\n - db\n - log\n - orders\n - reports\n\n Archivos respaldados:\n\n mdialog_conf\n\n Para restaurar un respaldo use <Restaurar Respaldo>")
         dlg_msg "Configuración - Respaldo" "msgbox" "$BT_CONFIG"
+        
         return
         break
       ;;
@@ -4969,7 +5159,7 @@ printf "\n"
         clear
         
         # Check if zip and unzip are installed
-        [ $(which zip) ] && [ $(which unzip) ] ; if [ $(printf $?) = 1 ]; then 
+        [ $(command -v zip) ] && [ $(command -v unzip) ] ; if [ $(printf $?) = 1 ]; then 
         MSG=$(printf "\nLas aplicaciones: zip, unzip, no están instaladas.")
         dlg_msg "Configuración - Respaldo" "msgbox" "$BT_CONFIG"
         return 1
@@ -4977,13 +5167,15 @@ printf "\n"
        
         # Importing backup <dryncsnsx-version-datestamp.zip>
         
-        UNZIP_PATH=$(which unzip)
+        UNZIP_PATH=$(command -v unzip)
         MSG=$(printf "\n\n Seleccione el archivo de respaldo comprimido (zip) para importar.\n\\nEsto sobreescribirá las carpetas:\n\n db, log, orders, reports\n\n y los archivos:\n\n mdialog_conf\n\n Para CANCELAR presione CTRL + ALC + C")
         dlg_msg "Configuración - Restaurar Archivo" "msgbox" "$BT_CONFIG"
 
         script_path
+
         BACKUP_FILER=$(FSELECT="$PWDSCRIPT/" \
         dlg_fselect "Configuración - Restaurar Archivo" "fselect" "$BT_CONFIG")
+        
         Sexit=$?
         case $Sexit in
           0)
@@ -5013,7 +5205,6 @@ printf "\n"
             return
            ;;
         esac
-        
         break
       ;;
       "Volver al Menú Principal")
@@ -5028,8 +5219,10 @@ printf "\n"
 
 helpman () {
   clear
+  
   script_path
   HELPERMAN="${PWDSCRIPT}/docs/help.txt"
+  
   if [ -f "$HELPERMAN" ]; then
     "$DLG" --title "\Z0Ayuda" \
       --backtitle "$BT_CONFIG" --colors --stdout \
@@ -5038,6 +5231,7 @@ helpman () {
     MSG=$(printf "%s" "\n${HELPERMAN} not found")
     dlg_msg "Ayuda" "msgbox" "$BT_CONFIG"
   fi
+  
   return
 }
 
@@ -5047,14 +5241,15 @@ helpman () {
 
 searchmodule () {
 
-clear
-printf "\n"
-printf "%s\n" "$SCRIPTNAME - $VERSION"
-printf "============================\n"
-printf " Búscar en la Base de Datos\n "
-printf "============================\n"
-printf "<- Submenú anterior 'Creación de listas de Pedido'\n"
-printf "\n"
+  clear
+  printf "\n"
+  printf "%s\n" "$SCRIPTNAME - $VERSION"
+  printf "============================\n"
+  printf " Búscar en la Base de Datos\n "
+  printf "============================\n"
+  printf "<- Submenú anterior 'Creación de listas de Pedido'\n"
+  printf "\n"
+
   COLUMNS=12
   local PS3="Opción: "
   printf "Escoja una Opción\n"
@@ -5070,13 +5265,16 @@ printf "\n"
           0)
             # Searching case insensitive words
             srtmatch=$(sed -n "/$strsearch/Ip" "$xfallrepos" | cat -n $1)
+            
             MSG=$(printf "\n%s\n" "${srtmatch}")
             dlg_msg "Videos - Resultado de Búsqueda de Videos" "msgbox" "$BT_VIDEO"
+
             searchmodule       
             ;;
           1!255)
             MSG=$(printf "\n%s\n" "Cancelado (Cod. $sexit)")
             dlg_msg "Videos - Resultado de Búsqueda" "msgbox" "$BT_VIDEO"
+            
             searchmodule           
             ;;
         esac
@@ -5109,13 +5307,16 @@ printf "\n"
                   0)
                     # Searching case insensitive words
                     srtmatch=$(sed -n "/$strsearch/Ip" "$xmallrepos2" | cat -n $1)
+                    
                     MSG=$(printf "\n%s\n" "${srtmatch}")
                     dlg_msg "Música por Track - Resultado de Búsqueda" "msgbox" "$BT_MUSIC"
+                    
                     searchmodule
                     ;;
                   1|255)
                     MSG=$(printf "\nCancelado (Cod. $sexit)")
                     dlg_msg "Música por Track - Resultado de Búsqueda" "msgbox" "$BT_MUSIC"
+                    
                     searchmodule
                     ;;
                 esac
@@ -5131,13 +5332,16 @@ printf "\n"
                   0)
                     # Searching case insensitive words
                     srtmatch=$(sed -n "/$strsearch/Ip" "$xmallrepos" | cat -n $1)
+                    
                     MSG=$(printf "\n%s\n" "${srtmatch}")
                     dlg_msg "Música por Álbum- Resultado de Búsqueda" "msgbox" "$BT_MUSIC"
+                    
                     searchmodule
                     ;;
                   1!255)
                     MSG=$(printf "%s" "\nCancelado (Cod. $sexit)")
                     dlg_msg "Música por Álbum - Resultado de Búsqueda" "msgbox" "$BT_MUSIC"
+                    
                     searchmodule
                     ;;
                 esac
@@ -5147,6 +5351,7 @@ printf "\n"
           1|255)
             MSG=$(printf "%s" "\nCancelado (Cod. $Sexit)")
             dlg_msg "Música - Resultado de Búsqueda" "msgbox" "$BT_MUSIC"
+            
             searchmodule
             ;;
         esac
@@ -5179,13 +5384,16 @@ printf "\n"
                   0)
                     # Searching case insensitive words
                     srtmatch=$(sed -n "/$strsearch/Ip" "$xsallrepos2" | cat -n $1)
+                    
                     MSG=$(printf "\n%s\n" "${srtmatch}")
                     dlg_msg "Series por Episodio - Resultado de Búsqueda" "msgbox" "$BT_SERIES"
+                    
                     searchmodule
                     ;;
                   1|255)
                     MSG=$(printf "\nCancelado (Cod. $sexit)")
                     dlg_msg "Series por Episodio - Resultado de Búsqueda" "msgbox" "$BT_SERIES"
+                    
                     searchmodule
                     ;;
                 esac
@@ -5201,13 +5409,16 @@ printf "\n"
                   0)
                     # Searching case insensitive words
                     srtmatch=$(sed -n "/$strsearch/Ip" "$xsallrepos" | cat -n $1)
+                    
                     MSG=$(printf "\n%s\n" "${srtmatch}")
                     dlg_msg "Series por Temporada - Resultado de Búsqueda" "msgbox" "$BT_SERIES"
+                    
                     searchmodule
                     ;;
                   1!255)
                     MSG=$(printf "%s" "\nCancelado (Cod. $sexit)")
                     dlg_msg "Series por Temporada - Resultado de Búsqueda" "msgbox" "$BT_SERIES"
+                    
                     searchmodule
                     ;;
                 esac
@@ -5217,6 +5428,7 @@ printf "\n"
           1|255)
             MSG=$(printf "%s" "\nCancelado (Cod. $Sexit)")
             dlg_msg "Series - Resultado de Búsqueda" "msgbox" "$BT_SERIES"
+
             searchmodule
             ;;
         esac
@@ -5232,13 +5444,16 @@ printf "\n"
           0)
             # Searching case insensitive words
             srtmatch=$(sed -n "/$strsearch/Ip" "$xjallrepos" | cat -n $1)
+            
             MSG=$(printf "\n%s\n" "${srtmatch}")
             dlg_msg "Juegos - Resultado de Búsqueda" "msgbox" "$BT_JUEGOS"
+            
             searchmodule
             ;;
           1!255)
             MSG=$(printf "\n%s\n" "Cancelado (Cod. $sexit)")
             dlg_msg "Juegos - Resultado de Búsqueda" "msgbox" "$BT_JUEGOS"
+            
             searchmodule
             ;;
         esac
@@ -5254,13 +5469,16 @@ printf "\n"
           0)
             # Searching case insensitive words
             srtmatch=$(sed -n "/$strsearch/Ip" "$xaallrepos" | cat -n $1)
+            
             MSG=$(printf "\n%s\n" "${srtmatch}")
             dlg_msg "Apps - Resultado de Búsqueda" "msgbox" "$BT_APPS"
+            
             searchmodule           
             ;;
           1!255)
             MSG=$(printf "\n%s\n" "Cancelado (Cod. $sexit)")
             dlg_msg "Apps - Resultado de Búsqueda" "msgbox" "$BT_APPS"
+            
             searchmodule           
             ;;
         esac
@@ -5276,13 +5494,16 @@ printf "\n"
           0)
             # Searching case insensitive words
             srtmatch=$(sed -n "/$strsearch/Ip" "$xlallrepos" | cat -n $1)
+            
             MSG=$(printf "\n%s\n" "${srtmatch}")
             dlg_msg "Libros - Resultado de Búsqueda" "msgbox" "$BT_LIBROS"
+            
             searchmodule
             ;;
           1!255)
             MSG=$(printf "\n%s\n" "Cancelado (Cod. $sexit)")
             dlg_msg "Libros - Resultado de Búsqueda" "msgbox" "$BT_LIBROS"
+            
             searchmodule           
             ;;
         esac
@@ -5298,13 +5519,16 @@ printf "\n"
           0)
             # Searching case insensitive words
             srtmatch=$(sed -n "/$strsearch/Ip" "$xcallrepos" | cat -n $1)
+            
             MSG=$(printf "\n%s\n" "${srtmatch}")
             dlg_msg "Comics - Resultado de Búsqueda" "msgbox" "$BT_COMICS"
+            
             searchmodule
             ;;
           1!255)
             MSG=$(printf "\n%s\n" "Cancelado (Cod. $sexit)")
             dlg_msg "Comics - Resultado de Búsqueda" "msgbox" "$BT_COMICS"
+            
             searchmodule
             ;;
         esac
@@ -5341,6 +5565,77 @@ dlg_yesno_serial () {
     --"$2" "$MSG_SERIAL" 0 0
 }
 
+help_serialfiles () {
+  MSG_SERIAL=$(cat <<EOF
+
+Serialización de Archivos y Directorios
+Requisitos y advertencias 
+
+* La letra insignia debe estar en Mayúsculas
+  dryncsnsx tiene predefinidos las letras
+  para distingir las categorías y popular la
+  base de datos.
+  
+  dryncsnsx distingue estas letras:
+  archivos: F(videos), L(Liboros), C(Comics)
+  directorios: M(Música), A(Apps), J(Juegos)
+               S(Series)
+  
+  Ejemplo:
+  - Videos: F1234
+  - Series guardados en directorios: S1234
+  - Música guardados en directorios: M1234
+  - Juegos guardados en directorios: J1234
+  - Apps guardados en directorios: A1234
+  - Libros: L1234
+  - Comics: C1234
+
+* Archivos ocultos no se serializan.
+
+* Si tiene directorios ocultos al serializar
+  archivos, o archivos ocultas al serializar
+  directorios se interrumpe la serialización
+  con un aviso de advertencia.
+
+Ejemplo para serializar archivos de Video
+con Letra F para videos
+y número inicial 1 de serialización:
+
+Renomabraría de esta manera:
+
+video-a.mkv -> video-a-F1.mkv
+video-b.mkv -> video-b-F2.mkv 
+video-c.mkv -> video-c-F3.mkv
+
+Ejemplo para Música en directorios:
+Letra M: y número inicial: 10
+
+/Álbum-Artista-a/ -> /Album-Artista-a-M10/
+  |-audio-a.mp3   ->   |-audio-a.mp3     
+  |-audio-b.mp3   ->   |-audio-b.mp3
+  |-audio-c.mp3   ->   |-audio-c.mp3
+
+/Álbum-Artista-b/ -> /Album-Artista-b-M11/
+  |-audio-d.mp3   ->   |-audio-d.mp3     
+  |-audio-e.mp3   ->   |-audio-e.mp3
+  |-audio-f.mp3   ->   |-audio-f.mp3
+
+EOF
+)
+  dlg_serial "CÓMO FUNCIONA LA SERIALIZACIÓN" "msgbox"
+}
+
+check_lower_letterserial () {
+  case "$fletterserial" in
+    [[:lower:]])
+      MSG=$(printf "\n%s\n" "Letra de serialización tiene que estar en mayúsculas")
+      dlg_msg "Formulario de Serialización - Rango" "msgbox" "$BT_SERIALIZE"
+      orders
+      ;;
+  esac
+}
+
+
 serialfiles () {
 
 # PASSWORD FOR RENAME FILES
@@ -5356,8 +5651,8 @@ serialfiles () {
   if [ "$sexit" =  1 ] || [ "$sexit" = 255 ]; then
     MSG_SERIAL=$(printf "%s" "\nCANCELADO (Cod. $sexit)")
     dlg_serial "Contraseña de Acceso" "msgbox"
+    
     orders
-    #return
   fi
   if [ "$sexit" = 0 ]; then 
     if ! [ "$PPDATA" = "$PASSWARNING" ]; then
@@ -5390,39 +5685,21 @@ serialfiles () {
       # Temporary file to check if exists directories inside other dirctories
       ftempverdirs=$(mktemp -p "$TMPDIR")
 
-      MSG_SERIAL=$(cat <<EOF
-
-Ejemplo de Serialización de Archivos
-
-Archivos ocultos no se serializan.
-
-Si tiene directorios ocultos la
-serialización se interrumpe con un
-aviso de advertencia.
-
-Ejemplo:
-Con Letra: M y número inicial: 1
-
-file-a.mkv -> file-a-M1.mkv
-file-b.mkv -> file-b-M2.mkv 
-file-c.mkv -> file-c-M3.mkv
-
-EOF
-)
-      dlg_serial "CÓMO FUNCIONA LA SERIALIZACIÓN" "msgbox"
+      help_serialfiles
 
       # Dimensiones para serial form alto=9 ancho=31 alto-formulario=3
 
       fserialform=$(dialog --title "\Z0Formulario de Serialización" \
         --backtitle "$BT_SERIALIZE" --colors --ok-label "Generar" --stdout \
-        --form "Rellene los campos.\nLetra: A, P, Docs, etc.\nNúmero: Num. inicial" 9 31 3 \
-        "Letra:" 1 1 "" 1 9 22 10 \
-        "Número:" 2 1 "" 2 9 22 10)
+        --form "Rellene los campos.\nLetra: F(video) - L(libros) - C(comics)\nNúmero: Rango de 1 a 4 dígitos" 12 45 2 \
+        "Letra:" 1 1 "" 1 9 29 1 \
+        "Número:" 2 1 "" 2 9 29 4)
       
       sexit=$?
       if [ "$sexit" = 1 ] || [ "$sexit" = 255 ]; then
         MSG_SERIAL=$(printf "%s" "\nCANCELADO (Cod. $sexit)")
         dlg_serial "Formulario de Serialización" "msgbox"
+        
         orders
       fi
       if [ "$sexit" = 0 ]; then
@@ -5432,8 +5709,13 @@ EOF
         if [ -z "$fletterserial" ] || [ -z "$i" ]; then
           MSG_SERIAL=$(printf "%s" "\nNo pueden haber campos vacios\n\nLetra: $fletterserial\nNúmero: $i\n\n")
           dlg_serial "Formulario de Serialización - Rango" "msgbox"
+         
           orders
         fi
+
+        # advice if lower letter exists
+        
+        check_lower_letterserial
 
         # Selección de directorio
 
@@ -5444,11 +5726,13 @@ EOF
         if [ "$sexit" = 1 ] || [ "$sexit" = 255 ]; then
           MSG_SERIAL=$(printf "%s" "\nCANCELADO (Cod $sexit)")
           dlg_serial "Serialización de Archivos - Seleccionar Directorio" "msgbox"
+          
           orders
         fi
         if [ ! -d "$fselectdir" ] || [ -f "$fselectdir" ]; then
           MSG_SERIAL=$(printf "\nDirectorio no existe o ha seleccionado un archivo. Seleccione un directorio existente.")
           dlg_serial "Serialización de Archivos - Seleccionar Directorio" "msgbox"
+          
           orders 
         fi
 
@@ -5458,6 +5742,7 @@ EOF
         if [ -f "dryncs" ] || [ -f "mdialog_conf" ]; then
           MSG_SERIAL=$(printf "\nEL Script será detenido, no puede renombrarse así mismo. (dryncs - mdialog_conf, escoja otro directorio")
           dlg_serial "Serialización de Archivos" "msgbox"
+          
           cd "$PWDSCRIPT"
           return
         fi
@@ -5471,6 +5756,7 @@ EOF
         if [ "$sexit" = 1 ] || [ "$sexit" = 255 ]; then
           MSG_SERIAL=$(printf "%s" "\nCANCELADO (Cod. $sexit)")
           dlg_serial "Serialización de Archivos" "msgbox"
+          
           orders
         fi
 
@@ -5495,6 +5781,7 @@ EOF
         if [ "$fverdirs" = "./" ]; then
           MSG_SERIAL=$(printf "%s" "\nExisten directorios, o están ocultos, escoja una ruta donde solo existan archivos para serializar.\n\n$ cat tempverdirs | grep -o '^..' | head -n 1\n(Cod. Condition String Detected: $fverdirs)")
           dlg_serial "Serialización de Archivos" "msgbox"
+          
           cd "$PWDSCRIPT"
           return 1
         fi
@@ -5510,8 +5797,10 @@ EOF
           printf "%s\n" "$basename-$fletterserial$t.$ext" >> archivos-serializados.txt
           printf "%s\n" "$fletterserial$t" >> archivos-rangos.txt
         done
+
         MSG_SERIAL=$(printf "%s" "\nSe han serializado los archivos. Una lista generada de los números serializados se encuentran en:\n\n${fselectdir}\n\n- archivos-serializados.txt\n- archivos-rangos.txt")
         dlg_serial "Serialización de Archivos" "msgbox"
+        
         cd "$PWDSCRIPT"
         return
       fi
@@ -5563,6 +5852,7 @@ EOF
       if [ "$sexit" = 1 ] || [ "$sexit" = 255 ]; then
         MSG_SERIAL=$(printf "%s" "\nCANCELADO (Cod. $sexit)")
         dlg_serial "Formulario de Serialización de Directorios" "msgbox"
+        
         orders
       fi
       if [ "$sexit" = 0 ]; then
@@ -5572,6 +5862,7 @@ EOF
         if [ -z "$dletterserial" ] || [ -z "$i" ]; then
           MSG_SERIAL=$(printf "%s" "\nNo pueden haber campos vacios\n\nLetra: $dletterserial\nNúmero: $i\n\n")
           dlg_serial "Formulario de Serialización de Directorios- Rango" "msgbox"
+         
           orders
         fi
 
@@ -5585,11 +5876,13 @@ EOF
         if [ "$sexit" = 1 ] || [ "$sexit" = 255 ]; then
           MSG_SERIAL=$(printf "%s" "\nCANCELADO (Cod $sexit)")
           dlg_serial "Serialización de Dicrectorios - Seleccionar Directorio" "msgbox"
+          
           orders
         fi
         if [ ! -d "$dselectdir" ] || [ -f "$dselectdir" ]; then
           MSG_SERIAL=$(printf "\nDirectorio no existe o ha seleccionado un archivo. Seleccione un directorio existente.")
           dlg_serial "Serialización de Directorios - Seleccionar Directorio" "msgbox"
+          
           orders 
         fi
 
@@ -5599,6 +5892,7 @@ EOF
         if [ -f "dryncs" ] || [ -f "mdialog_conf" ]; then
           MSG_SERIAL=$(printf "\nEL Script será detenido, no puede renombrarse así mismo. (dryncs - mdialog_conf, escoja otro directorio")
           dlg_serial "Serialización de Directorios" "msgbox"
+          
           cd "$PWDSCRIPT"
           return
         fi
@@ -5612,6 +5906,7 @@ EOF
         if [ "$sexit" = 1 ] || [ "$sexit" = 255 ]; then
           MSG_SERIAL=$(printf "%s" "\nCANCELADO (Cod. $sexit)")
           dlg_serial "Serialización de Directorios" "msgbox"
+          
           orders
         fi
 
@@ -5642,8 +5937,10 @@ EOF
           printf "%s\n" "$f-$dletterserial$t" >> directorios-serializados.txt
           printf "%s\n" "$dletterserial$t" >> directorios-rangos.txt
         done
+        
         MSG_SERIAL=$(printf "%s\n" "\nSe han serializado los directorios. Una lista generada de los números serializados se encuentran en:\n\n${dselectdir}\n\n- directorios-serializados.txt\n- directorios-rangos.txt")
         dlg_serial "Serialización de Directorios" "msgbox"
+        
         cd "$PWDSCRIPT"
         return 
       fi
@@ -5651,8 +5948,10 @@ EOF
       ;;
     255)
       serialcancel "AVISO"
+      
       MSG_SERIAL=$(printf "%s" "\nDEP -  CANCELADO (Cod. $sexit)")
       dlg_serial "Serialización de Archivos y Directorios" "msgbox"
+      
       orders
       return
       ;;
