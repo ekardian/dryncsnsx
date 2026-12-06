@@ -1,52 +1,71 @@
-dryncsnsx - https://github.com/ekardian/dryncsnsx/wiki
+Wiki - https://github.com/ekardian/dryncsnsx/wiki
+Wiki ./docs/wiki_dryncsnsx.txt
 
-dryncsnsx copy files to local/network with the following way.
-dryncsnsx scan your files and create a database.
+dryncsnsx copies your serialized files locally or
+remotely using rsync with the following way.
+
+dryncsnsx scans your computer and dumps the links of the
+files found into a text file that is used as a database.
+
 Serialization files must have a dash in front with
 Upper case Letters or the copy will fail
 
 Each file type has a predefined letter to identify them:
-F -> Video files
-L -> Book  files
-C -> Comic files
-M -> Audio files contained in directories
-S -> Video serie files contained in directories
-J -> Games contained in directories
-A -> Apps  contained in directories
+
+ +-----+----------------------------------------------+
+ |  F  | Video files                                  | 
+ |  L  | Book  files                                  |
+ |  C  | Comic files                                  |
+ |  M  | Audio files contained in directories         |
+ |  S  | Video serie files contained in directories   |
+ |  J  | Games contained in directories               |  
+ |  A  | Apps  contained in directories               |
+ +-----+----------------------------------------------+
+
+For now dryncsnsx has 4 types of video qualities that you can
+add to serialization to distinguish them 4K, REMUX, IMAX, RIP
 
 Examples for files not contained in directories
 
-^ Type files  ^       Serialized files        ^
-+-------------+-------------------------------+
-| Video files | "My aventure video-F123.mkv"  |
-|  Book files | "Scripting shells-L123.pdf"   |
-| Comic files | "My favorite comic-C123.epub" |
-+-------------+-------------------------------+
+ ^ Type files  ^       Serialized files        ^
+ +-------------+-------------------------------+
+ | Video files | "My aventure video-F123.mkv"  |
+ |  Book files | "Scripting shells-L123.pdf"   |
+ | Comic files | "My favorite comic-C123.epub" |
+ +-------------+-------------------------------+
 
 Examples for files contained in directories
 
 Audio files where the directory has the Artist and Album name
 
-./My Album - Artist-M123/
-   |- Audio Track 1.ogg
-   |- Audio Track 2.ogg
+          Audio files                       Games
+ +--------------------------+   +--------------------------+
+  ./My Album - Artist-M123/      ./Shooter game-J123/
+     |- Audio Track 1.ogg           |-maps/
+     |- Audio Track 2.ogg           |-bin/
+     |- Audio Track 3.ogg              |-shooter.exe
+ 
+        Video Series files                  Apps 
+ +--------------------------+   +--------------------------+
+  ./My adventure serie-S123/     ./My vectorial app-A123/
+     |- Episode 1.webm             |-app/
+     |- Episode 2.webm                |-vectorial_app.exe
+     |- Episode 3.webm             |-library/
 
-Video Series files
 
-./My favorite adventure serie-S123/
-   |- Episode 1.webm
-   |- Episode 2.webm
+Examples for video files with distinguies quality
+and his serial
 
-Games
-./Shooter game-J123/
-   |-data/
-   |-maps/
-   |-shooter.exe
+ +--------+-----------------------------+
+ | 4K     | "My Video in-4K-F10.mkv"    |
+ | IMAX   | "My Video in-IMAX-F11.mkv"  |
+ | REMUX  | "My Video in-REMUX-F12.mkv" |
+ | RIP    | "My Video in-RIP-F13.mkv"   |
+ +--------+-----------------------------+
 
-Apps
-./My vectorial app-A123/
-   |-library/
-   |-helper/
-   |-bin/
-      |-vectorial_app.exe
+There are examples of serialized files
+and yout can use this for populate the database
+
+dryncsnsx.git/docs/populate-dirs-files
+dryncsnsx.git/docs/populate-dirs-files-ns2
 
