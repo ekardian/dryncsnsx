@@ -268,6 +268,7 @@ verify_mdialog_conf () {
   if [ ! -f "${PWDSCRIPT}/mdialog_conf" ]; then
     MSG="$(printf "%s" "\nEl archivo de configuración no existe. Genere uno con la plantilla de configuración de ejmplo:\n\ncp -v "${PWDSCRIPT}/mdialog_conf.inc" "${PWDSCRIPT}/mdialog_conf\n"")"
     dlg_msg "ERROR" "msgbox" "$BT_CONFIG"
+    
     clear
     exit
   fi
@@ -524,7 +525,6 @@ orders () {
         esac
         break
       ;;
-
       "Música")
         # Order música
         "$DLG" --title "\Z0Escojer lista de pedido de Música" \
@@ -609,7 +609,6 @@ orders () {
             orders
             ;;
         esac
-
         break
       ;;
 
@@ -699,7 +698,6 @@ orders () {
         esac
         break
       ;;
-
       "Juegos")
         # Order juegos
         "$DLG" --title "\Z0Escojer lista de pedidos de Juegos" \
@@ -784,10 +782,8 @@ orders () {
             orders
             ;;
         esac
-
         break
       ;;
-
       "Apps")
         # Order apps
         "$DLG" --title "\Z0Escojer lista de pedidos de Apps" \
@@ -874,7 +870,6 @@ orders () {
         esac
         break
       ;;
-
       "Libros")
         # Order libros
         "$DLG" --title "\Z0Escojer lista de pedidos de Libros" \
@@ -959,10 +954,8 @@ orders () {
             orders
             ;;
         esac
-
         break
       ;;
-
     "Comics")
         # Order comics
         "$DLG" --title "\Z0Escojer lista de pedidos de Comics" \
@@ -1047,10 +1040,8 @@ orders () {
                 orders
             ;;
         esac
-
         break
       ;;
-
       "Crear Archivo")
         origin=$(dialog --title "\Z0Seleccionar un Directorio" \
           --backtitle "$BT_CREATE_FILE" --colors --ok-label "Seleccionar" --stdout --help-button \
@@ -1098,10 +1089,8 @@ orders () {
             orders           
             ;;
         esac
-
         break
       ;;
-
     "Buscar Archivos")
         searchmodule
         break
@@ -1464,10 +1453,8 @@ EOF
           return
           ;;
       esac
-
       break
       ;;
-
       "Música")
         clear
         origen=$(dialog --title "\Z0Abrir archivo para Reporte de Música" \
@@ -1694,7 +1681,6 @@ EOF
             return
             ;;
         esac
-
         break
       ;;
     "Series")
@@ -1963,9 +1949,7 @@ EOF
           return
           ;;
       esac
-
       break
-
       ;;
       "Juegos")
         # Report juegos
@@ -2237,10 +2221,8 @@ EOF
             return
             ;;
         esac
-
         break
       ;;
-
       "Apps")
         # Report apps
         clear
@@ -2511,10 +2493,8 @@ EOF
             return
             ;;
         esac
-
         break
       ;;
-
       "Libros")
         # Report libros
         clear
@@ -2593,6 +2573,7 @@ EOF
                 # Total items contados
                 let qty=qty+1
               done < "$origen"
+
               # List non-existent items
               tempnoitem=$(cat "$tempfile")
   
@@ -2742,10 +2723,8 @@ EOF
             return
             ;;
         esac
-        
         break
       ;;
-
       "Comics")
         # Report comics
         clear
@@ -2823,6 +2802,7 @@ EOF
                 # Total items contados
                 let qty=qty+1
               done < "$origen"
+              
               # List non-existent items
               tempnoitem=$(cat "$tempfile")
   
@@ -2972,10 +2952,8 @@ EOF
             return
             ;;
         esac
-
         break
       ;;
-
       "Ver Log de Archivos Copiados")
         clear
 	      if [ -f "$copiadoslog" ]; then
@@ -2992,7 +2970,6 @@ EOF
 
         break
 	    ;;
-
       "Ver Log de Archivos de Copias Fallidas")
         clear
 	      if [ -f "$fallidoslog" ]; then
@@ -3009,13 +2986,11 @@ EOF
 
         break
 	    ;;
-
       "Volver al Menú Principal")
         return
 
         break
       ;;
-
       *)
         printf "\nInvalid choice\n"
       ;;
@@ -3049,20 +3024,31 @@ free_up_memory () {
 
 rsync_copy_by_id () {
   if [ "$rsync_opts_checked" = "rsync a USB requiere privilegios root" ]; then
+    
     # calling sudo into single printf event
     "$SUDO" sh -c 'printf ""'
+    # rsync execution for usb 
     "$RSYNC" $USB_OPTS --log-file="$rsynclog" "$fuente" "$destino"
+    
     free_up_memory
   else
+    #rsync execution for local/remote pc
     "$RSYNC" $NET_OPTS --log-file="$rsynclog" "$fuente" "$destino"
   fi
 }
 
 rsync_copy_by_id_nodir () {
   if [ "$rsync_opts_checked" = "rsync a USB requiere privilegios root" ]; then
+    
+    # calling sudo into single printf event
+    "$SUDO" sh -c 'printf ""'
+    # rsync execution for usb 
     "$RSYNC" $USB_OPTS --log-file="$rsynclog" "$fuente/" "$destino"
+
     free_up_memory
+
   else
+    #rsync execution for local/remote pc
     "$RSYNC" $NET_OPTS --log-file="$rsynclog" "$fuente/" "$destino"
   fi
 }
@@ -4196,6 +4182,7 @@ db_backup_before_updating () {
   "$DLG" --title "\Z0Actualizando Base de Datos" \
     --backtitle "$BT_CONFIG" --colors --yes-label "Continuar" --no-label "Cancelar" --stdout \
     --yesno "\nAdvertencia. Realice una copia de la base de datos que va a sobreescribir\n\nSi no lo requiere presione Continuar.\n\n" 0 0
+  
   Sexit=$?
   if [ "$Sexit" = 1 ] || [ "$Sexit" = 255 ]; then
     main 
@@ -4460,15 +4447,12 @@ printf "\n"
           break
 
         else
-
           MSG=$(cat "$Db_log")
           dlg_msg "Base de Datos - Log general" "msgbox" "$BT_SERIES"
   
           configs
           break
-
         fi
-
       ;;
       "Update Juegos")
 
@@ -4527,7 +4511,6 @@ printf "\n"
           configs
           break
         else
-
           MSG=$(cat "$Db_log")
           dlg_msg "Base de Datos - Log general" "msgbox" "$BT_JUEGOS"
           
@@ -5049,6 +5032,7 @@ printf "\n"
           if [ "$sexit" = 1 ] || [ "$sexit" = 255 ]; then
             MSG=$(printf "%s" "\n Cancelado (Cod. $sexit)")
             dlg_msg "Configuración Base de Datos" "msgbox" "$BT_CONFIG"
+            
             configs
           fi
         fi
@@ -5091,6 +5075,7 @@ printf "\n"
 
         MSG=$(printf "\nPaths + File Sizes DB's + db search Limpiadas.\n")
         dlg_msg "Configuración Base de Datos - Limpieza de DB's" "msgbox" "$BT_CONFIG"
+        
         configs
         break
       ;;
@@ -5144,10 +5129,13 @@ printf "\n"
 
         TIMESTAMP=$(date +%Y-%m-%d_%T)
         ZIP_PATH=$(command -v zip)
+        
         script_path
+        
         cd "$PWDSCRIPT"
         "$ZIP_PATH" "$PWDSCRIPT/backup/$NAMESCRIPT-$VERSION-$TIMESTAMP.zip" -rq db log orders reports mdialog_conf
         sleep 3
+
         MSG=$(printf "%s" "\n Respaldo Completado en el directorio backup:\n\n Directorios respaldados:\n\n - db\n - log\n - orders\n - reports\n\n Archivos respaldados:\n\n mdialog_conf\n\n Para restaurar un respaldo use <Restaurar Respaldo>")
         dlg_msg "Configuración - Respaldo" "msgbox" "$BT_CONFIG"
         
@@ -5160,14 +5148,15 @@ printf "\n"
         
         # Check if zip and unzip are installed
         [ $(command -v zip) ] && [ $(command -v unzip) ] ; if [ $(printf $?) = 1 ]; then 
-        MSG=$(printf "\nLas aplicaciones: zip, unzip, no están instaladas.")
-        dlg_msg "Configuración - Respaldo" "msgbox" "$BT_CONFIG"
-        return 1
+          MSG=$(printf "\nLas aplicaciones: zip, unzip, no están instaladas.")
+          dlg_msg "Configuración - Respaldo" "msgbox" "$BT_CONFIG"
+          return 1
         fi
        
         # Importing backup <dryncsnsx-version-datestamp.zip>
         
         UNZIP_PATH=$(command -v unzip)
+        
         MSG=$(printf "\n\n Seleccione el archivo de respaldo comprimido (zip) para importar.\n\\nEsto sobreescribirá las carpetas:\n\n db, log, orders, reports\n\n y los archivos:\n\n mdialog_conf\n\n Para CANCELAR presione CTRL + ALC + C")
         dlg_msg "Configuración - Restaurar Archivo" "msgbox" "$BT_CONFIG"
 
@@ -5630,6 +5619,7 @@ check_lower_letterserial () {
     [[:lower:]])
       MSG=$(printf "\n%s\n" "Letra de serialización tiene que estar en mayúsculas")
       dlg_msg "Formulario de Serialización - Rango" "msgbox" "$BT_SERIALIZE"
+      
       orders
       ;;
   esac
@@ -5658,6 +5648,7 @@ serialfiles () {
     if ! [ "$PPDATA" = "$PASSWARNING" ]; then
       MSG_SERIAL=$(printf "\nCONTRASEÑAS NO COINCIDEN\nVUELVA A INTENTARLO")
       dlg_serial "Contraseña de Acceso" "msgbox"
+      
       orders
     else
       MSG_SERIAL=$(printf "\nCONTRASEÑAS COINCIDEN.\nPROCEDA CON PRECAUCIÓN")
