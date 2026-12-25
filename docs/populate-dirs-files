@@ -89,6 +89,10 @@ case "$yn" in
         mkdir -p Películas/{Acción,Terror,'Hechos Reales'}
         touch Películas/Acción/Acción-F{1..10}.mkv
         touch Películas/Terror/Terror-F{11..20}.mkv
+        touch Películas/Terror/Terror-4K-F{21..22}.mkv
+        touch Películas/Terror/Terror-REMUX-F{23..24}.mkv
+        touch Películas/Terror/Terror-IMAX-F{25..26}.mkv
+        touch Películas/Terror/Terror-RIP-F{27..28}.mkv
         touch Películas/Hechos\ Reales/Hechos\ Reales-F{21..30}.mkv
 
         # Juegos Directorios Contenedores
